@@ -173,6 +173,23 @@
       "items": [
         {
           "repository": "sashiko-dev/sashiko",
+          "title": "projects: gcc: check that a new test can fail without the fix",
+          "description": "Sashiko's review prompts told the model to ignore everything under `gcc/testsuite/`, which also skipped the DejaGnu directives, so a test that could not fail went through. A test for PR c++/127708 had its `dg-bogus` on the call line while GCC warns at the cast, and passed without the fix. Added `maintainers/testsuite.md` with notes on directive placement, target selectors, language levels and the PR comment, and the review of that test now names the misplaced directive and the line it belongs on. Merged on 2026-12-03",
+          "url": "https://github.com/sashiko-dev/sashiko/pull/983",
+          "number": 983,
+          "updatedAt": "2026-12-03T18:49:10Z",
+          "stats": {
+            "additions": 18,
+            "deletions": 1,
+            "changed_files": 3
+          },
+          "tags": [
+            "rust",
+            "gcc"
+          ]
+        },
+        {
+          "repository": "sashiko-dev/sashiko",
           "title": "scripts: find bash through env",
           "description": "Seven scripts under `scripts/` started with `#!/bin/bash`, which NixOS doesn't have, so `make check-pr` stopped at the sign-off check before checking anything. They now find bash through `/usr/bin/env`, as three other scripts in the repository already did. Merged on 2026-12-03",
           "url": "https://github.com/sashiko-dev/sashiko/pull/978",
