@@ -850,6 +850,23 @@
       "label": "Open",
       "items": [
         {
+          "repository": "NVIDIA/open-gpu-kernel-modules",
+          "title": "nvidia: Give each ACPI notify handler call its own RM stack",
+          "description": "Since Linux 6.8, ACPI notify handlers for one device can run in parallel, and the driver gave each notifier a single RM stack that the proprietary module runs on. On an ASUS ROG Flow X13 one platform profile change reached the handler five times within 150 ms on up to three CPUs, and the overlapping calls corrupted each other's frames and oopsed in `rm_acpi_notify()`, wedging the driver until the next suspend hung. Each handler call now allocates its own stack, as other entry points in `nv.c` do. 40 profile changes with the GPU in D3cold ran clean, where the unpatched driver oopsed on the first. Awaiting review",
+          "url": "https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1627",
+          "number": 1627,
+          "updatedAt": "2026-12-02T18:28:17Z",
+          "stats": {
+            "additions": 22,
+            "deletions": 15,
+            "changed_files": 2
+          },
+          "tags": [
+            "linux",
+            "c"
+          ]
+        },
+        {
           "repository": "Alexays/Waybar",
           "title": "fix(group): open a drawer with a touchscreen tap",
           "description": "A group drawer opens on hover, and a touchscreen tap gives GTK no hover, so on a touchscreen the drawer never opened. A tap on the leader now toggles the drawer, a tap on a module inside it leaves it open, and the mouse keeps its hover behaviour. Leaders with their own `on-click` or press handler used to swallow the tap, so those modules now connect through a new `AModule::connectPress()` that leaves touch taps to the group. Tested on a laptop touchscreen under Hyprland, with the tap logic covered by 11 unit tests. Awaiting review",
