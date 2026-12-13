@@ -967,6 +967,22 @@
       "items": [
         {
           "repository": "Open-Cascade-SAS/OCCT",
+          "title": "Modeling - Hold `BRepClass3d_SolidExplorer` face intersectors by handle",
+          "description": "`BRepClass3d_SolidExplorer` held its face intersectors as `void*` and deleted them by hand, and its retry pass for rays that hit no usable segment unbound one per face without deleting it. The map now holds `occ::handle<IntCurvesFace_Intersector>`, so a replaced intersector is released and the manual delete loops go away. Valgrind shows 3 lost blocks, about 15 KB, per classification on a box with reversed wires before, and none after. Awaiting review",
+          "url": "https://github.com/Open-Cascade-SAS/OCCT/pull/1839",
+          "number": 1839,
+          "updatedAt": "2026-12-13T11:16:15Z",
+          "stats": {
+            "additions": 79,
+            "deletions": 41,
+            "changed_files": 3
+          },
+          "tags": [
+            "cplusplus"
+          ]
+        },
+        {
+          "repository": "Open-Cascade-SAS/OCCT",
           "title": "Modeling - Keep the edge-to-face map of `BRepClass3d_SolidExplorer`",
           "description": "`BRepClass3d_SClassifier::Perform()` rebuilt an edge-to-face map of the whole solid for every point it classified, even when the ray touched no edge. Booleans hit it whenever a tool doesn't touch the other argument. The map is now built on first use and kept in `BRepClass3d_SolidExplorer`. On a 7,690-face Gridfinity baseplate, classifying a point went from 25.8 ms to 3.5 ms and a cut of 1,000 small spheres from 40.6 s to 16.7 s, with the same results. Awaiting review",
           "url": "https://github.com/Open-Cascade-SAS/OCCT/pull/1840",
