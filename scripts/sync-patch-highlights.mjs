@@ -77,6 +77,20 @@ const kernelMerged = count(kernel, (item) => item.merged);
 const kernelReviewed = count(kernel, (item) => item.reviewed);
 const kernelOpen = kernel.length - kernelMerged - kernelReviewed;
 
+// A merged patch with a stable backport on the list is in mainline; the backport's notes
+// name it as #<id>.
+const backported = new Set(
+  items
+    .filter((item) => stableBackport.test(item.title) && item.state !== 'closed')
+    .flatMap((item) => [...(item.notes ?? '').matchAll(/#(\d+)/g)].map((match) => Number(match[1]))),
+);
+const kernelMainline = count(kernel, (item) => item.merged && backported.has(item.id));
+const kernelMergedText = kernelMainline
+  ? `${patchCount(kernelMerged)} ${are(kernelMerged)} merged, ${kernelMainline} of them in ` +
+    'mainline with backports sent to the stable kernels. '
+  : `${patchCount(kernelMerged)} ${are(kernelMerged)} merged into maintainer trees on the way ` +
+    'to mainline, ';
+
 const kernelHighlight = {
   title: 'Linux kernel',
   role: 'Contributor',
@@ -87,9 +101,9 @@ const kernelHighlight = {
     'scaled into a corner after resume, a firmware backlight table that could overrun its ' +
     '99 points, panel self-refresh left on across a modeset. Each went to its subsystem ' +
     'list with the measurement that found it and KUnit tests where the code allows. ' +
-    `${patchCount(kernelMerged)} ${are(kernelMerged)} merged into maintainer trees on the way ` +
-    `to mainline, ${kernelReviewed} more carry a Reviewed-by and ${kernelOpen} ${are(kernelOpen)} ` +
-    'under review',
+    kernelMergedText +
+    `${kernelReviewed} more carry a Reviewed-by and ` +
+    `${kernelOpen} ${are(kernelOpen)} under review`,
   repository: 'torvalds/linux',
   commits: `${kernelMerged} merged`,
   period: '2026',
@@ -147,6 +161,6 @@ place(kernelHighlight);
 
 await writeFile(siteFile, `${JSON.stringify(site, null, 2)}\n`);
 console.log(
-  `Linux kernel: ${kernel.length} patches, ${kernelMerged} merged, ${kernelReviewed} reviewed, ${kernelOpen} open`,
+  `Linux kernel: ${kernel.length} patches, ${kernelMerged} merged (${kernelMainline} in mainline), ${kernelReviewed} reviewed, ${kernelOpen} open`,
 );
 console.log(`GCC: ${gcc.length} patches, ${count(gcc, (item) => item.merged)} merged`);
