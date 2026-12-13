@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-10-05",
+  "snapshot": "2026-12-13",
   "highlights": [
     {
       "title": "Linux kernel",
@@ -171,6 +171,204 @@
       "id": "merged",
       "label": "Merged",
       "items": [
+        {
+          "repository": "upower/power-profiles-daemon",
+          "title": "amdgpu_panel_power: Allow configuring the levels in the settings file",
+          "description": "The action picks the panel's ABM level from the profile and the battery charge, with power-saver at 0 above 50% and balanced at 1 below 30%, and nobody could change it: one user wanted the saving at any charge (#185), others found level 3 too strong (#159). Adds a `load_settings` vfunc so an action reads its own group from `power-profiles-daemon.conf`, with `PowerSaverLevel`, `BalancedLevel` and `PerformanceLevel` keys that apply on battery at any charge; unset keys keep today's steps, and unknown groups, keys or values out of 0 to 4 get a warning. A first commit fixes a leak already on main, where both error returns in `set_panel_power()` skipped freeing the drm device list. Measured on an ASUS ROG Flow X13: level 4 saves 0.4 to 0.6 W of about 10.4 W. Merged on 2026-12-01",
+          "url": "https://gitlab.freedesktop.org/upower/power-profiles-daemon/-/merge_requests/242",
+          "number": 242,
+          "updatedAt": "2026-12-01T14:07:16Z",
+          "stats": {
+            "additions": 895,
+            "deletions": 35,
+            "changed_files": 6
+          },
+          "tags": [
+            "c"
+          ]
+        },
+        {
+          "repository": "upower/power-profiles-daemon",
+          "title": "Read the daemon options from `power-profiles-daemon.conf`",
+          "description": "Blocking a driver or an action meant overriding `ExecStart` in a systemd drop-in, which breaks when a distribution installs the daemon elsewhere or changes the unit. The daemon now looks for `power-profiles-daemon.conf` and a `.conf.d/` directory in `/etc`, `/run`, `/usr/local/lib` and `/usr/lib`, in systemd's order and with systemd's rules: a later key replaces an earlier one, a drop-in of the same name higher up masks the lower one, a link to `/dev/null` masks a file, and files are opened without blocking and read rather than mapped so a FIFO or a truncated file cannot stop startup. The `[Daemon]` group takes `BlockDrivers` and `BlockActions`, and unknown keys, groups and names get a warning. A second commit makes `SetActionEnabled` refuse to turn on a blocked action instead of reporting success. Merged on 2026-12-01",
+          "url": "https://gitlab.freedesktop.org/upower/power-profiles-daemon/-/merge_requests/241",
+          "number": 241,
+          "updatedAt": "2026-12-01T14:06:43Z",
+          "stats": {
+            "additions": 620,
+            "deletions": 27,
+            "changed_files": 3
+          },
+          "tags": [
+            "c"
+          ]
+        },
+        {
+          "repository": "upower/power-profiles-daemon",
+          "title": "Save the user's action and battery-aware choices correctly",
+          "description": "power-profiles-daemon saved an action as off whenever it was inactive for one run, so a `--block-action` debug flag or a failed probe switched it off for good in `state.ini`, and a `configure-action` choice was lost if the daemon stopped before the next profile change. The first commit keeps the state file to the user's own choices instead of what is active right now; the second writes it as soon as `configure-action` or `configure-battery-aware` runs. Seven new integration tests cover the blocked, opt-in and failed-probe cases and the restarts; all 152 pass. Merged on 2026-11-30",
+          "url": "https://gitlab.freedesktop.org/upower/power-profiles-daemon/-/merge_requests/240",
+          "number": 240,
+          "updatedAt": "2026-11-30T16:50:32Z",
+          "stats": {
+            "additions": 162,
+            "deletions": 10,
+            "changed_files": 2
+          },
+          "tags": [
+            "c",
+            "python"
+          ]
+        },
+        {
+          "repository": "peteonrails/voxtype",
+          "title": "fix(whisper): drop the copy when a reduced audio context restarts the transcript",
+          "description": "With context window optimisation on, Whisper sometimes reaches the end of the speech and transcribes the clip again from the start, returning the transcript twice or with its opening sentence repeated at the end; the loop check from #827 needs three copies, so these got through. If the first pass used a reduced `audio_ctx` and the text ends with a copy of its first six or more words, the text before the copy is kept, with no second pass. Replaying 20 archived dictations on large-v3-turbo, the three that came back doubled now match the full-context output at no extra cost. Merged on 2026-11-22",
+          "url": "https://github.com/peteonrails/voxtype/pull/898",
+          "number": 898,
+          "updatedAt": "2026-11-22T18:43:16Z",
+          "stats": {
+            "additions": 139,
+            "deletions": 1,
+            "changed_files": 1
+          },
+          "tags": [
+            "rust"
+          ]
+        },
+        {
+          "repository": "peteonrails/voxtype",
+          "title": "fix(whisper): retry when the decoder loops on a phrase",
+          "description": "Added a loop check to the Whisper transcriber. When a phrase of three or more words repeats three or more times in a row, it retries with beam search, and keeps one copy of each phrase if the retry loops too. Merged on 2026-11-22",
+          "url": "https://github.com/peteonrails/voxtype/pull/827",
+          "number": 827,
+          "updatedAt": "2026-11-22T18:43:04Z",
+          "stats": {
+            "additions": 79,
+            "deletions": 1,
+            "changed_files": 1
+          },
+          "tags": [
+            "rust"
+          ]
+        },
+        {
+          "repository": "peteonrails/voxtype",
+          "title": "fix(hotkey): wait in `poll()` between events instead of a 5 ms sleep",
+          "description": "The evdev listener slept 5 ms between passes over its devices, so an idle daemon woke about 200 times a second to find nothing to read. It now blocks in `poll()` on the keyboard fds and the inotify watch, with a 100 ms timeout so the stop signal and the device checks still run, and handles key events as they arrive. On my laptop an idle daemon went from about 229 wakeups a second to about 42. Merged on 2026-11-22, and the maintainer closed [#742](https://github.com/peteonrails/voxtype/issues/742), a report of 2 to 3% idle CPU on Intel U-series laptops, with it",
+          "url": "https://github.com/peteonrails/voxtype/pull/903",
+          "number": 903,
+          "updatedAt": "2026-11-22T13:55:45Z",
+          "stats": {
+            "additions": 26,
+            "deletions": 2,
+            "changed_files": 1
+          },
+          "tags": [
+            "rust"
+          ]
+        },
+        {
+          "repository": "Leaflet/Leaflet",
+          "title": "Allow controls to use the 'button' role rather than requiring an <a> element",
+          "description": "Let Leaflet controls use `role=\"button\"` instead of requiring anchor elements in control markup. The maintainer landed a slimmed-down version on main, where `.leaflet-bar` styles any `[role=\"button\"]` element like the `<a>` buttons, with me as co-author",
+          "url": "https://github.com/Leaflet/Leaflet/pull/9462",
+          "number": 9462,
+          "updatedAt": "2026-11-09T22:10:03Z",
+          "stats": {
+            "additions": 29,
+            "deletions": 13,
+            "changed_files": 1
+          },
+          "tags": [
+            "leaflet",
+            "javascript"
+          ]
+        },
+        {
+          "repository": "inauman/libfprint",
+          "title": "elanpress: reject non-finite and out-of-range `FP_ELANPRESS_*` values",
+          "description": "Every `FP_ELANPRESS_*` setting comes from the environment, and some bad values broke the driver instead of being refused: a `nan` quality gate rejected nothing, a huge `FP_ELANPRESS_NORM_WIN` hit an undefined int cast, and a tiny `FP_ELANPRESS_ROT_STEP` overflowed the count of rotated probes. Five commits make the shared parser ignore values that are not finite, bound the integer, rotation and overlap settings, and log what it ignored or clamped. Each has a unit test that fails without it. inauman merged it on 2026-11-09 into the branch behind [libfprint!654](https://gitlab.freedesktop.org/libfprint/libfprint/-/merge_requests/654)",
+          "url": "https://gitlab.freedesktop.org/inauman/libfprint/-/merge_requests/4",
+          "number": 4,
+          "updatedAt": "2026-11-09T01:16:37Z",
+          "stats": {
+            "additions": 575,
+            "deletions": 70,
+            "changed_files": 6
+          },
+          "tags": [
+            "linux",
+            "c"
+          ]
+        },
+        {
+          "repository": "inauman/libfprint",
+          "title": "elanpress: don't let rejected frames set the relative contrast bar",
+          "description": "The quality gate drops frames under half the best contrast of a touch, but it took that best from every frame, including ones the absolute gates reject. A frame from a finger landing or lifting is mostly ridge edges and can have twice the contrast of a full press, and on 0c6e one such frame put the bar above all eight full-contact frames of its touch. The best now comes only from frames that pass the absolute gates, with a unit test that feeds that touch. Replaying 116 touches from daily use, six keep more probe frames and the rest are unchanged. inauman merged it on 2026-11-09 into the branch behind [libfprint!654](https://gitlab.freedesktop.org/libfprint/libfprint/-/merge_requests/654)",
+          "url": "https://gitlab.freedesktop.org/inauman/libfprint/-/merge_requests/3",
+          "number": 3,
+          "updatedAt": "2026-11-09T01:16:37Z",
+          "stats": {
+            "additions": 230,
+            "deletions": 14,
+            "changed_files": 6
+          },
+          "tags": [
+            "linux",
+            "c"
+          ]
+        },
+        {
+          "repository": "inauman/libfprint",
+          "title": "elanpress: faster matching",
+          "description": "On 0c6e a rejected press against 80 enrolled images took about a second on 16 threads, nearly all of it in the NCC inner loop. Five commits rework that loop: 16-bit layers so every sum is one multiply-add, summed-area tables for the single-layer sums, a half-resolution search kept to the best quarter-resolution peaks, SSE2 intrinsics, and AVX2 and AVX-512 copies picked at run time. Matching 3 probe frames against 80 images on one core went from 2.1 s to 0.17 s. Every commit but the peak search gives the same scores on 240 genuine and 3136 impostor matches. inauman merged it on 2026-11-09 into the branch behind [libfprint!654](https://gitlab.freedesktop.org/libfprint/libfprint/-/merge_requests/654)",
+          "url": "https://gitlab.freedesktop.org/inauman/libfprint/-/merge_requests/2",
+          "number": 2,
+          "updatedAt": "2026-11-09T01:16:36Z",
+          "stats": {
+            "additions": 569,
+            "deletions": 101,
+            "changed_files": 3
+          },
+          "tags": [
+            "linux",
+            "c"
+          ]
+        },
+        {
+          "print": "first",
+          "repository": "torvalds/linux",
+          "title": "drm/amd/display: Keep eDP native timing after resume with video=",
+          "description": "Two patches on amd-gfx. After an HDMI hotplug and a suspend/resume, a 3840x2400 eDP panel booted with a `video=` mode came back squeezed into the top-left corner. The fbdev reprobe had dropped the native mode and amdgpu scaled onto the first one left. On eDP and LVDS the fix falls back to a listed mode of the native size, or else to the encoder's native mode, with KUnit tests that fail without it. On 7.2.8, 103 of 103 resumes were wrong before and 1363 of 1363 right after. v2 is rebased onto amd-staging-drm-next, as Tom Chung at AMD asked. A second series on dri-devel, `drm/client: Keep larger modes in connector->modes on fbdev hotplug`, fixes the same bug for every driver and is under review. Alex Hung at AMD reviewed the amdgpu series and merged it into amd-staging-drm-next on 2026-11-04",
+          "url": "https://lore.kernel.org/all/20261024163347.2413649-1-hugo@hsal.es/",
+          "updatedAt": "2026-11-04T00:00:00Z",
+          "stats": {
+            "additions": 271,
+            "deletions": 2,
+            "changed_files": 2
+          },
+          "tags": [
+            "linux",
+            "c"
+          ]
+        },
+        {
+          "repository": "sashiko-dev/sashiko",
+          "title": "ai/claude-cli: constrain tool-calling replies with `--json-schema`",
+          "description": "Sashiko runs `claude` with `--tools \"\"`, and when a review stage asked for tool calls, Opus 5.5 sometimes wrote them out as plain text, then kept inventing calls and results until the 600 s timeout killed it. Requests with tools now also pass `--json-schema`, so the turn ends on one structured reply, and the model still has no files, commands or network. A drm/client kernel series that ran for about 7 hours and failed now gets a full review in 13 minutes. Fixes [#737](https://github.com/sashiko-dev/sashiko/issues/737), merged on 2026-11-02",
+          "url": "https://github.com/sashiko-dev/sashiko/pull/739",
+          "number": 739,
+          "updatedAt": "2026-11-02T16:39:44Z",
+          "stats": {
+            "additions": 158,
+            "deletions": 9,
+            "changed_files": 4
+          },
+          "tags": [
+            "rust"
+          ]
+        },
         {
           "repository": "inauman/libfprint",
           "title": "elanpress: support 04f3:0c6e",
@@ -572,40 +770,6 @@
       "label": "Open",
       "items": [
         {
-          "repository": "inauman/libfprint",
-          "title": "elanpress: reject non-finite and out-of-range `FP_ELANPRESS_*` values",
-          "description": "Every `FP_ELANPRESS_*` setting comes from the environment, and some bad values broke the driver instead of being refused: a `nan` quality gate rejected nothing, a huge `FP_ELANPRESS_NORM_WIN` hit an undefined int cast, and a tiny `FP_ELANPRESS_ROT_STEP` overflowed the count of rotated probes. Five commits make the shared parser ignore values that are not finite, bound the integer, rotation and overlap settings, and log what it ignored or clamped. Each has a unit test that fails without it. Stacked on !3, awaiting review",
-          "url": "https://gitlab.freedesktop.org/inauman/libfprint/-/merge_requests/4",
-          "number": 4,
-          "updatedAt": "2026-10-25T17:13:40Z",
-          "stats": {
-            "additions": 575,
-            "deletions": 70,
-            "changed_files": 6
-          },
-          "tags": [
-            "linux",
-            "c"
-          ]
-        },
-        {
-          "repository": "inauman/libfprint",
-          "title": "elanpress: don't let rejected frames set the relative contrast bar",
-          "description": "The quality gate drops frames under half the best contrast of a touch, but it took that best from every frame, including ones the absolute gates reject. A frame from a finger landing or lifting is mostly ridge edges and can have twice the contrast of a full press, and on 0c6e one such frame put the bar above all eight full-contact frames of its touch. The best now comes only from frames that pass the absolute gates, with a unit test that feeds that touch. Replaying 116 touches from daily use, six keep more probe frames and the rest are unchanged. Awaiting review on the branch behind [libfprint!654](https://gitlab.freedesktop.org/libfprint/libfprint/-/merge_requests/654)",
-          "url": "https://gitlab.freedesktop.org/inauman/libfprint/-/merge_requests/3",
-          "number": 3,
-          "updatedAt": "2026-10-25T17:13:34Z",
-          "stats": {
-            "additions": 230,
-            "deletions": 14,
-            "changed_files": 6
-          },
-          "tags": [
-            "linux",
-            "c"
-          ]
-        },
-        {
           "repository": "libfprint/libfprint",
           "title": "fpi-env: Add helpers to read numbers from the environment",
           "description": "Drivers that take a setting from an environment variable parsed it by hand with `g_ascii_strtoll()`, so `5x` read as 5, `abc` as 0, and an out-of-range value was dropped without a message. `fpi_env_get_int64()` and `fpi_env_get_double()` take the accepted range and a default, and log anything malformed or out of range along with the default they return instead. The virtual devices' `HOT_SECONDS` settings and mafpmoc's `MAFP_ENROLL_SAMPLES` move to them, and the elanpress driver in [libfprint!654](https://gitlab.freedesktop.org/libfprint/libfprint/-/merge_requests/654) can follow. Awaiting review",
@@ -616,39 +780,6 @@
             "additions": 322,
             "deletions": 28,
             "changed_files": 11
-          },
-          "tags": [
-            "linux",
-            "c"
-          ]
-        },
-        {
-          "repository": "sashiko-dev/sashiko",
-          "title": "ai/claude-cli: constrain tool-calling replies with `--json-schema`",
-          "description": "Sashiko runs `claude` with `--tools \"\"`, and when a review stage asked for tool calls, Opus 5.5 sometimes wrote them out as plain text, then kept inventing calls and results until the 600 s timeout killed it. Requests with tools now also pass `--json-schema`, so the turn ends on one structured reply, and the model still has no files, commands or network. A drm/client kernel series that ran for about 7 hours and failed now gets a full review in 13 minutes. Fixes [#737](https://github.com/sashiko-dev/sashiko/issues/737), awaiting review",
-          "url": "https://github.com/sashiko-dev/sashiko/pull/739",
-          "number": 739,
-          "updatedAt": "2026-10-25T13:08:49Z",
-          "stats": {
-            "additions": 158,
-            "deletions": 9,
-            "changed_files": 4
-          },
-          "tags": [
-            "rust"
-          ]
-        },
-        {
-          "repository": "inauman/libfprint",
-          "title": "elanpress: faster matching",
-          "description": "On 0c6e a rejected press against 80 enrolled images took about a second on 16 threads, nearly all of it in the NCC inner loop. Five commits rework that loop: 16-bit layers so every sum is one multiply-add, summed-area tables for the single-layer sums, a half-resolution search kept to the best quarter-resolution peaks, SSE2 intrinsics, and AVX2 and AVX-512 copies picked at run time. Matching 3 probe frames against 80 images on one core went from 2.1 s to 0.17 s. Every commit but the peak search gives the same scores on 240 genuine and 3136 impostor matches. Awaiting review",
-          "url": "https://gitlab.freedesktop.org/inauman/libfprint/-/merge_requests/2",
-          "number": 2,
-          "updatedAt": "2026-10-24T22:13:31Z",
-          "stats": {
-            "additions": 569,
-            "deletions": 101,
-            "changed_files": 3
           },
           "tags": [
             "linux",
@@ -675,23 +806,6 @@
         {
           "print": "first",
           "repository": "torvalds/linux",
-          "title": "drm/amd/display: Keep eDP native timing after resume with video=",
-          "description": "Two patches on amd-gfx. After an HDMI hotplug and a suspend/resume, a 3840x2400 eDP panel booted with a `video=` mode came back squeezed into the top-left corner. The fbdev reprobe had dropped the native mode and amdgpu scaled onto the first one left. On eDP and LVDS the fix falls back to a listed mode of the native size, or else to the encoder's native mode, with KUnit tests that fail without it. On 7.2.8, 103 of 103 resumes were wrong before and 1363 of 1363 right after. v2 is rebased onto amd-staging-drm-next, as Tom Chung at AMD asked. A second series on dri-devel, `drm/client: Keep larger modes in connector->modes on fbdev hotplug`, fixes the same bug for every driver. Both are under review",
-          "url": "https://lore.kernel.org/all/20261024163347.2413649-1-hugo@hsal.es/",
-          "updatedAt": "2026-10-24T16:33:45Z",
-          "stats": {
-            "additions": 271,
-            "deletions": 2,
-            "changed_files": 2
-          },
-          "tags": [
-            "linux",
-            "c"
-          ]
-        },
-        {
-          "print": "first",
-          "repository": "torvalds/linux",
           "title": "drm/client: Don't print a NULL firmware config mode",
           "description": "When some tiles of a tiled display are missing, `drm_client_firmware_config()` swaps in `drm_connector_fallback_non_tiled_mode()`, which can return NULL, and the debug message after it still read `modes[i]->name`. It now prints `(none)` there, and drops the stray colon in `[CONNECTOR::%d:%s]` that broke grepping the log for a connector id. Sashiko found it while reviewing the fbdev hotplug series. Thomas Zimmermann suggested the v2 form and gave his Reviewed-by on 2026-10-23",
           "url": "https://lore.kernel.org/all/20261023112125.2855499-1-hugo@hsal.es/",
@@ -704,55 +818,6 @@
           "tags": [
             "linux",
             "c"
-          ]
-        },
-        {
-          "repository": "peteonrails/voxtype",
-          "title": "fix(hotkey): wait in `poll()` between events instead of a 5 ms sleep",
-          "description": "The evdev listener slept 5 ms between passes over its devices, so an idle daemon woke about 200 times a second to find nothing to read. It now blocks in `poll()` on the keyboard fds and the inotify watch, with a 100 ms timeout so the stop signal and the device checks still run, and handles key events as they arrive. On my laptop an idle daemon went from about 229 wakeups a second to about 42. A draft, waiting on CI approval and review",
-          "url": "https://github.com/peteonrails/voxtype/pull/903",
-          "number": 903,
-          "updatedAt": "2026-10-21T11:36:27Z",
-          "stats": {
-            "additions": 20,
-            "deletions": 2,
-            "changed_files": 1
-          },
-          "tags": [
-            "rust"
-          ]
-        },
-        {
-          "repository": "upower/power-profiles-daemon",
-          "title": "amdgpu_panel_power: Allow configuring the levels in the settings file",
-          "description": "The action picks the panel's ABM level from the profile and the battery charge, with power-saver at 0 above 50% and balanced at 1 below 30%, and nobody could change it: one user wanted the saving at any charge (#185), others found level 3 too strong (#159). Adds a `load_settings` vfunc so an action reads its own group from `power-profiles-daemon.conf`, with `PowerSaverLevel`, `BalancedLevel` and `PerformanceLevel` keys that apply on battery at any charge; unset keys keep today's steps, and unknown groups, keys or values out of 0 to 4 get a warning. A first commit fixes a leak already on main, where both error returns in `set_panel_power()` skipped freeing the drm device list. Measured on an ASUS ROG Flow X13: level 4 saves 0.4 to 0.6 W of about 10.4 W. Stacked on !241",
-          "url": "https://gitlab.freedesktop.org/upower/power-profiles-daemon/-/merge_requests/242",
-          "number": 242,
-          "updatedAt": "2026-10-20T14:24:36Z",
-          "stats": {
-            "additions": 895,
-            "deletions": 35,
-            "changed_files": 6
-          },
-          "tags": [
-            "c"
-          ]
-        },
-        {
-          "repository": "upower/power-profiles-daemon",
-          "title": "Save the user's action and battery-aware choices correctly",
-          "description": "power-profiles-daemon saved an action as off whenever it was inactive for one run, so a `--block-action` debug flag or a failed probe switched it off for good in `state.ini`, and a `configure-action` choice was lost if the daemon stopped before the next profile change. The first commit keeps the state file to the user's own choices instead of what is active right now; the second writes it as soon as `configure-action` or `configure-battery-aware` runs. Seven new integration tests cover the blocked, opt-in and failed-probe cases and the restarts; all 152 pass",
-          "url": "https://gitlab.freedesktop.org/upower/power-profiles-daemon/-/merge_requests/240",
-          "number": 240,
-          "updatedAt": "2026-10-20T11:53:16Z",
-          "stats": {
-            "additions": 162,
-            "deletions": 10,
-            "changed_files": 2
-          },
-          "tags": [
-            "c",
-            "python"
           ]
         },
         {
@@ -770,22 +835,6 @@
           "tags": [
             "nixos",
             "cplusplus"
-          ]
-        },
-        {
-          "repository": "upower/power-profiles-daemon",
-          "title": "Read the daemon options from `power-profiles-daemon.conf`",
-          "description": "Blocking a driver or an action meant overriding `ExecStart` in a systemd drop-in, which breaks when a distribution installs the daemon elsewhere or changes the unit. The daemon now looks for `power-profiles-daemon.conf` and a `.conf.d/` directory in `/etc`, `/run`, `/usr/local/lib` and `/usr/lib`, in systemd's order and with systemd's rules: a later key replaces an earlier one, a drop-in of the same name higher up masks the lower one, a link to `/dev/null` masks a file, and files are opened without blocking and read rather than mapped so a FIFO or a truncated file cannot stop startup. The `[Daemon]` group takes `BlockDrivers` and `BlockActions`, and unknown keys, groups and names get a warning. A second commit makes `SetActionEnabled` refuse to turn on a blocked action instead of reporting success",
-          "url": "https://gitlab.freedesktop.org/upower/power-profiles-daemon/-/merge_requests/241",
-          "number": 241,
-          "updatedAt": "2026-10-20T14:01:02Z",
-          "stats": {
-            "additions": 620,
-            "deletions": 27,
-            "changed_files": 3
-          },
-          "tags": [
-            "c"
           ]
         },
         {
@@ -870,22 +919,6 @@
         },
         {
           "repository": "peteonrails/voxtype",
-          "title": "fix(whisper): drop the copy when a reduced audio context restarts the transcript",
-          "description": "With context window optimisation on, Whisper sometimes reaches the end of the speech and transcribes the clip again from the start, returning the transcript twice or with its opening sentence repeated at the end; the loop check from #827 needs three copies, so these got through. If the first pass used a reduced `audio_ctx` and the text ends with a copy of its first six or more words, the text before the copy is kept, with no second pass. Replaying 20 archived dictations on large-v3-turbo, the three that came back doubled now match the full-context output at no extra cost. Stacked on #827",
-          "url": "https://github.com/peteonrails/voxtype/pull/898",
-          "number": 898,
-          "updatedAt": "2026-10-20T13:25:29Z",
-          "stats": {
-            "additions": 139,
-            "deletions": 1,
-            "changed_files": 1
-          },
-          "tags": [
-            "rust"
-          ]
-        },
-        {
-          "repository": "peteonrails/voxtype",
           "title": "feat(daemon): record the next push-to-talk dictation while one transcribes",
           "description": "Kept the microphone open while a push-to-talk dictation transcribes in Voxtype. A press in that window is queued and recorded on the open capture, so the next sentence is no longer lost",
           "url": "https://github.com/peteonrails/voxtype/pull/837",
@@ -943,22 +976,6 @@
             "additions": 119,
             "deletions": 1,
             "changed_files": 5
-          },
-          "tags": [
-            "rust"
-          ]
-        },
-        {
-          "repository": "peteonrails/voxtype",
-          "title": "fix(whisper): retry when the decoder loops on a phrase",
-          "description": "Added a loop check to the Whisper transcriber. When a phrase of three or more words repeats three or more times in a row, it retries with beam search, and keeps one copy of each phrase if the retry loops too",
-          "url": "https://github.com/peteonrails/voxtype/pull/827",
-          "number": 827,
-          "updatedAt": "2026-10-20T13:18:22Z",
-          "stats": {
-            "additions": 79,
-            "deletions": 1,
-            "changed_files": 1
           },
           "tags": [
             "rust"
@@ -1094,23 +1111,6 @@
           },
           "tags": [
             "php"
-          ]
-        },
-        {
-          "repository": "Leaflet/Leaflet",
-          "title": "Allow controls to use the 'button' role rather than requiring an <a> element",
-          "description": "Let Leaflet controls use `role=\"button\"` instead of requiring anchor elements in control markup",
-          "url": "https://github.com/Leaflet/Leaflet/pull/9462",
-          "number": 9462,
-          "updatedAt": "2025-03-01T07:49:38Z",
-          "stats": {
-            "additions": 29,
-            "deletions": 13,
-            "changed_files": 1
-          },
-          "tags": [
-            "leaflet",
-            "javascript"
           ]
         },
         {
