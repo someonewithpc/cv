@@ -222,6 +222,22 @@
         },
         {
           "repository": "peteonrails/voxtype",
+          "title": "perf(whisper): reuse one Whisper state between transcriptions",
+          "description": "Every transcription created a new `WhisperState`, which allocates its KV caches and compute buffers again, about 0.83 s with `large-v3-turbo` on Vulkan on an RTX 3080, paid after every dictation. The transcriber now keeps one state for language detection and the full pass, drops it after a failed run, and lets parallel eager chunks create their own instead of queueing. The maintainer cherry-picked it into `dev` on 2026-11-21 and shipped it in v1.3.2",
+          "url": "https://github.com/peteonrails/voxtype/pull/1088",
+          "number": 1088,
+          "updatedAt": "2026-11-28T03:55:39Z",
+          "stats": {
+            "additions": 105,
+            "deletions": 28,
+            "changed_files": 1
+          },
+          "tags": [
+            "rust"
+          ]
+        },
+        {
+          "repository": "peteonrails/voxtype",
           "title": "fix(whisper): drop the copy when a reduced audio context restarts the transcript",
           "description": "With context window optimisation on, Whisper sometimes reaches the end of the speech and transcribes the clip again from the start, returning the transcript twice or with its opening sentence repeated at the end; the loop check from #827 needs three copies, so these got through. If the first pass used a reduced `audio_ctx` and the text ends with a copy of its first six or more words, the text before the copy is kept, with no second pass. Replaying 20 archived dictations on large-v3-turbo, the three that came back doubled now match the full-context output at no extra cost. Merged on 2026-11-22",
           "url": "https://github.com/peteonrails/voxtype/pull/898",
