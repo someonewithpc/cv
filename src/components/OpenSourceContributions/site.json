@@ -172,6 +172,23 @@
       "label": "Merged",
       "items": [
         {
+          "repository": "obelisk79/FreeCAD-Nxt",
+          "title": "Allow Return to complete an expression name still being typed",
+          "description": "In an expression field, typing `=VarSet.Wid` suggested `Width`, but Return sent the half-typed name to the field, which failed with \"Wid not found\" and left the list open. Return now takes the highlighted suggestion while a name is still being typed and the expression doesn't evaluate yet, as FreeCAD's own completer does, and goes to the field after an operator or a space. Merged by the maintainer on 2026-12-04",
+          "url": "https://github.com/obelisk79/FreeCAD-Nxt/pull/272",
+          "number": 272,
+          "updatedAt": "2026-12-04T20:48:19Z",
+          "stats": {
+            "additions": 48,
+            "deletions": 8,
+            "changed_files": 3
+          },
+          "tags": [
+            "freecad",
+            "python"
+          ]
+        },
+        {
           "repository": "sashiko-dev/sashiko",
           "title": "projects: gcc: check that a new test can fail without the fix",
           "description": "Sashiko's review prompts told the model to ignore everything under `gcc/testsuite/`, which also skipped the DejaGnu directives, so a test that could not fail went through. A test for PR c++/127708 had its `dg-bogus` on the call line while GCC warns at the cast, and passed without the fix. Added `maintainers/testsuite.md` with notes on directive placement, target selectors, language levels and the PR comment, and the review of that test now names the misplaced directive and the line it belongs on. Merged on 2026-12-03",
