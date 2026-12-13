@@ -172,6 +172,22 @@
       "label": "Merged",
       "items": [
         {
+          "repository": "sashiko-dev/sashiko",
+          "title": "ai/claude-cli: resume one session per conversation and share the system prompt",
+          "description": "Sashiko's claude-cli provider started a fresh `claude --print` on every turn and fed it the whole conversation as one block of text, which never matched the prompt cache. A day of reviews wrote 107M tokens to the cache and read back 38M. The provider now resumes one Claude Code session per conversation with `--resume --fork-session` and sends only the new messages, moves Sashiko's system prompt into `--append-system-prompt-file` so conversations share a cached prefix, uses the five-minute cache, and removes the transcripts, which hold the patch under review, once a session goes idle. Three kernel series took 45% to 63% less input per review. Merged on 2026-12-08",
+          "url": "https://github.com/sashiko-dev/sashiko/pull/981",
+          "number": 981,
+          "updatedAt": "2026-12-08T00:24:19Z",
+          "stats": {
+            "additions": 2721,
+            "deletions": 89,
+            "changed_files": 9
+          },
+          "tags": [
+            "rust"
+          ]
+        },
+        {
           "repository": "obelisk79/FreeCAD-Nxt",
           "title": "Allow setting a VarSet value as a new var is added",
           "description": "The inspector's add-variable form asked for a name, type and tooltip but no value, so a new VarSet variable needed a second edit before it was usable. The form now has a Value field that takes a value or an `=expression`, with a per-type example as placeholder and a switch for Yes/no, and sets it in the same transaction as the new property, so one Ctrl+Z undoes both. A value the type refuses adds nothing and shows the inspector's message. Merged by the maintainer on 2026-12-04",
