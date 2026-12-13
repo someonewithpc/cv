@@ -967,6 +967,22 @@
       "items": [
         {
           "repository": "Open-Cascade-SAS/OCCT",
+          "title": "Shape Healing - Remove the quadratic scans from `ShapeFix_Shell` `GetShells`",
+          "description": "Reading a STEP file of a 25,146-face solid made from a mesh took 410 s, nearly all in `ShapeFix_Shell::FixFaceOrientation`. One edge shared by three faces switched `GetShells` to a mode that checked the whole shell for closure after every face it added. A parity map of edges, updated per added face, now answers the same question, and the per-face edge map no longer sizes itself to the whole input. The file reads in 9.5 s and gives the same solid. Awaiting review",
+          "url": "https://github.com/Open-Cascade-SAS/OCCT/pull/1837",
+          "number": 1837,
+          "updatedAt": "2026-12-13T11:16:19Z",
+          "stats": {
+            "additions": 228,
+            "deletions": 11,
+            "changed_files": 2
+          },
+          "tags": [
+            "cplusplus"
+          ]
+        },
+        {
+          "repository": "Open-Cascade-SAS/OCCT",
           "title": "Modeling Algorithms - Walk each working section once in `BRepOffsetAPI_ThruSections`",
           "description": "To record history, `BRepOffsetAPI_ThruSections` found each piece of a split section edge by building a new wire explorer and walking the working wire from the start, so a section of m edges took m walks of m edges. It now walks each working wire once into a map. A loft through sections of 512 edges went from 0.356 s to 0.182 s, and 14,952 DRAW cases give the same statuses as before. Awaiting review",
           "url": "https://github.com/Open-Cascade-SAS/OCCT/pull/1838",
