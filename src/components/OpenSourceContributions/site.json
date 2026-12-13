@@ -802,6 +802,22 @@
       "label": "Open",
       "items": [
         {
+          "repository": "Alexays/Waybar",
+          "title": "fix(group): open a drawer with a touchscreen tap",
+          "description": "A group drawer opens on hover, and a touchscreen tap gives GTK no hover, so on a touchscreen the drawer never opened. A tap on the leader now toggles the drawer, a tap on a module inside it leaves it open, and the mouse keeps its hover behaviour. Leaders with their own `on-click` or press handler used to swallow the tap, so those modules now connect through a new `AModule::connectPress()` that leaves touch taps to the group. Tested on a laptop touchscreen under Hyprland, with the tap logic covered by 11 unit tests. Awaiting review",
+          "url": "https://github.com/Alexays/Waybar/pull/5482",
+          "number": 5482,
+          "updatedAt": "2026-11-13T18:03:14Z",
+          "stats": {
+            "additions": 205,
+            "deletions": 19,
+            "changed_files": 12
+          },
+          "tags": [
+            "cplusplus"
+          ]
+        },
+        {
           "repository": "libfprint/libfprint",
           "title": "fpi-env: Add helpers to read numbers from the environment",
           "description": "Drivers that take a setting from an environment variable parsed it by hand with `g_ascii_strtoll()`, so `5x` read as 5, `abc` as 0, and an out-of-range value was dropped without a message. `fpi_env_get_int64()` and `fpi_env_get_double()` take the accepted range and a default, and log anything malformed or out of range along with the default they return instead. The virtual devices' `HOT_SECONDS` settings and mafpmoc's `MAFP_ENROLL_SAMPLES` move to them, and the elanpress driver in [libfprint!654](https://gitlab.freedesktop.org/libfprint/libfprint/-/merge_requests/654) can follow. Awaiting review",
