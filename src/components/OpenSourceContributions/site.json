@@ -321,6 +321,23 @@
         },
         {
           "repository": "inauman/libfprint",
+          "title": "elanpress: fail on a short reply to a data read",
+          "description": "`fpi_usb_transfer` reports a short read only when some data came back, so an empty reply passed as success and the elanpress driver read the zeroed buffer as an all-zero frame, a calibration mean of 0 or firmware 0x0000. The driver now checks the length of every read that carries data and fails with a protocol error on a short one, with a umockdev recording that replays short replies. Tested on a 04f3:0c6e sensor with firmware 0x0800. inauman merged it on 2026-11-09 into the branch behind [libfprint!654](https://gitlab.freedesktop.org/libfprint/libfprint/-/merge_requests/654)",
+          "url": "https://gitlab.freedesktop.org/inauman/libfprint/-/merge_requests/5",
+          "number": 5,
+          "updatedAt": "2026-11-09T01:16:37Z",
+          "stats": {
+            "additions": 582,
+            "deletions": 8,
+            "changed_files": 6
+          },
+          "tags": [
+            "linux",
+            "c"
+          ]
+        },
+        {
+          "repository": "inauman/libfprint",
           "title": "elanpress: faster matching",
           "description": "On 0c6e a rejected press against 80 enrolled images took about a second on 16 threads, nearly all of it in the NCC inner loop. Five commits rework that loop: 16-bit layers so every sum is one multiply-add, summed-area tables for the single-layer sums, a half-resolution search kept to the best quarter-resolution peaks, SSE2 intrinsics, and AVX2 and AVX-512 copies picked at run time. Matching 3 probe frames against 80 images on one core went from 2.1 s to 0.17 s. Every commit but the peak search gives the same scores on 240 genuine and 3136 impostor matches. inauman merged it on 2026-11-09 into the branch behind [libfprint!654](https://gitlab.freedesktop.org/libfprint/libfprint/-/merge_requests/654)",
           "url": "https://gitlab.freedesktop.org/inauman/libfprint/-/merge_requests/2",
