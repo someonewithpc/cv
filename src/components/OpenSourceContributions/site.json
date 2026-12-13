@@ -172,6 +172,22 @@
       "label": "Merged",
       "items": [
         {
+          "repository": "sashiko-dev/sashiko",
+          "title": "ai/claude-cli: ask for the StructuredOutput tool in tool prompts",
+          "description": "With `--json-schema`, Claude Code takes a reply only through its `StructuredOutput` tool, but Sashiko's prompt still asked for a bare JSON object. When the model wrote the reply as text, Claude Code asked it to call the tool and it wrote the whole reply again, on 16 of 118 calls in one local review at up to 6k output tokens each. The claude-cli prompt now asks for the tool, and the other CLI providers keep the text instruction. Merged on 2026-12-03",
+          "url": "https://github.com/sashiko-dev/sashiko/pull/974",
+          "number": 974,
+          "updatedAt": "2026-12-03T01:21:59Z",
+          "stats": {
+            "additions": 65,
+            "deletions": 11,
+            "changed_files": 2
+          },
+          "tags": [
+            "rust"
+          ]
+        },
+        {
           "repository": "upower/power-profiles-daemon",
           "title": "Fix the argument order in the failed action warning",
           "description": "`actions_activate_profile()` passed the profile and the action name to `g_warning()` in the wrong order, so a failed action logged \"Failed to activate action 'power-saver' to profile amdgpu_panel_power\". Swapped them back. Merged by Mario Limonciello on 2026-12-01",
