@@ -967,6 +967,22 @@
       "items": [
         {
           "repository": "Open-Cascade-SAS/OCCT",
+          "title": "Modeling - Remove the face that fillets or chamfers on all its edges shrink to a point",
+          "description": "Filleting or chamfering the four top edges of a 10 mm cube by 5 should shrink the top face to a point and leave a dome or a pyramid. OCCT reported success but kept the top face with a zero-area wire, or returned it as a second solid, one of the cases in [#1177](https://github.com/Open-Cascade-SAS/OCCT/issues/1177). The face is now dropped when the stripes' collapsed curves close into a chain at one point, and degenerated edges of zero length are left out of rebuilt faces. Triangles, a kite, a pentagon, a hexagon and a rotated cube now give valid solids with the analytic volume. Awaiting review",
+          "url": "https://github.com/Open-Cascade-SAS/OCCT/pull/1835",
+          "number": 1835,
+          "updatedAt": "2026-12-13T11:16:21Z",
+          "stats": {
+            "additions": 333,
+            "deletions": 1,
+            "changed_files": 7
+          },
+          "tags": [
+            "cplusplus"
+          ]
+        },
+        {
+          "repository": "Open-Cascade-SAS/OCCT",
           "title": "Shape Healing - Remove the quadratic scans from `ShapeFix_Shell` `GetShells`",
           "description": "Reading a STEP file of a 25,146-face solid made from a mesh took 410 s, nearly all in `ShapeFix_Shell::FixFaceOrientation`. One edge shared by three faces switched `GetShells` to a mode that checked the whole shell for closure after every face it added. A parity map of edges, updated per added face, now answers the same question, and the per-face edge map no longer sizes itself to the whole input. The file reads in 9.5 s and gives the same solid. Awaiting review",
           "url": "https://github.com/Open-Cascade-SAS/OCCT/pull/1837",
