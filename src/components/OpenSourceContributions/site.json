@@ -967,6 +967,22 @@
       "items": [
         {
           "repository": "Open-Cascade-SAS/OCCT",
+          "title": "Modeling Algorithms - Fix invalid fillets for small tilts between faces that end on free boundaries",
+          "description": "Filleting an edge between two faces at a small tilt that end on free boundaries reported success but returned an invalid shape, or threw, in narrow bands of input that moved with the last bits of the coordinates and with `-ffp-contract`. Above a shift of 0.0011 it failed every time, a regression from #1620. I traced it to five separate faults in the fillet code, among them a shared end point whose tolerance the second face overwrote, a pcurve crossing taken at the far end of the fillet, and a walk that stopped at tangent ends before reaching the boundary. Random sweeps of 20,000 shifts on Linux and Windows now give valid shapes, and the full GTest suite passes. Fixes [#1769](https://github.com/Open-Cascade-SAS/OCCT/issues/1769), awaiting review",
+          "url": "https://github.com/Open-Cascade-SAS/OCCT/pull/1824",
+          "number": 1824,
+          "updatedAt": "2026-12-13T11:16:30Z",
+          "stats": {
+            "additions": 416,
+            "deletions": 116,
+            "changed_files": 6
+          },
+          "tags": [
+            "cplusplus"
+          ]
+        },
+        {
+          "repository": "Open-Cascade-SAS/OCCT",
           "title": "Modeling - Let chamfer end caps that meet end to end close a ridge",
           "description": "Chamfering two opposite top edges of a 10 mm cube by 5 should leave a ridge, but it failed with \"fillets have too big radiuses\" from 7.6.2 to current master, while 4.99 worked, another case from [#1177](https://github.com/Open-Cascade-SAS/OCCT/issues/1177). The end caps of the two chamfers touch only at their common end, and the crossing check took that for an intersection. It now skips a point at an end of both curves, so caps that cross inside a curve are still refused. The change also fixed a 2002 fillet test that had accepted either an exception or a result, which now checks the solid. Awaiting review",
           "url": "https://github.com/Open-Cascade-SAS/OCCT/pull/1834",
