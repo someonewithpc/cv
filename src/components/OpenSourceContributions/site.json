@@ -967,6 +967,22 @@
       "items": [
         {
           "repository": "Open-Cascade-SAS/OCCT",
+          "title": "Modeling - Let chamfer end caps that meet end to end close a ridge",
+          "description": "Chamfering two opposite top edges of a 10 mm cube by 5 should leave a ridge, but it failed with \"fillets have too big radiuses\" from 7.6.2 to current master, while 4.99 worked, another case from [#1177](https://github.com/Open-Cascade-SAS/OCCT/issues/1177). The end caps of the two chamfers touch only at their common end, and the crossing check took that for an intersection. It now skips a point at an end of both curves, so caps that cross inside a curve are still refused. The change also fixed a 2002 fillet test that had accepted either an exception or a result, which now checks the solid. Awaiting review",
+          "url": "https://github.com/Open-Cascade-SAS/OCCT/pull/1834",
+          "number": 1834,
+          "updatedAt": "2026-12-13T11:16:23Z",
+          "stats": {
+            "additions": 179,
+            "deletions": 46,
+            "changed_files": 5
+          },
+          "tags": [
+            "cplusplus"
+          ]
+        },
+        {
+          "repository": "Open-Cascade-SAS/OCCT",
           "title": "Modeling - Remove the face that fillets or chamfers on all its edges shrink to a point",
           "description": "Filleting or chamfering the four top edges of a 10 mm cube by 5 should shrink the top face to a point and leave a dome or a pyramid. OCCT reported success but kept the top face with a zero-area wire, or returned it as a second solid, one of the cases in [#1177](https://github.com/Open-Cascade-SAS/OCCT/issues/1177). The face is now dropped when the stripes' collapsed curves close into a chain at one point, and degenerated edges of zero length are left out of rebuilt faces. Triangles, a kite, a pentagon, a hexagon and a rotated cube now give valid solids with the analytic volume. Awaiting review",
           "url": "https://github.com/Open-Cascade-SAS/OCCT/pull/1835",
