@@ -967,6 +967,22 @@
       "items": [
         {
           "repository": "Open-Cascade-SAS/OCCT",
+          "title": "Modeling Algorithms - Walk each working section once in `BRepOffsetAPI_ThruSections`",
+          "description": "To record history, `BRepOffsetAPI_ThruSections` found each piece of a split section edge by building a new wire explorer and walking the working wire from the start, so a section of m edges took m walks of m edges. It now walks each working wire once into a map. A loft through sections of 512 edges went from 0.356 s to 0.182 s, and 14,952 DRAW cases give the same statuses as before. Awaiting review",
+          "url": "https://github.com/Open-Cascade-SAS/OCCT/pull/1838",
+          "number": 1838,
+          "updatedAt": "2026-12-13T11:16:17Z",
+          "stats": {
+            "additions": 104,
+            "deletions": 33,
+            "changed_files": 2
+          },
+          "tags": [
+            "cplusplus"
+          ]
+        },
+        {
+          "repository": "Open-Cascade-SAS/OCCT",
           "title": "Modeling - Hold `BRepClass3d_SolidExplorer` face intersectors by handle",
           "description": "`BRepClass3d_SolidExplorer` held its face intersectors as `void*` and deleted them by hand, and its retry pass for rays that hit no usable segment unbound one per face without deleting it. The map now holds `occ::handle<IntCurvesFace_Intersector>`, so a replaced intersector is released and the manual delete loops go away. Valgrind shows 3 lost blocks, about 15 KB, per classification on a box with reversed wires before, and none after. Awaiting review",
           "url": "https://github.com/Open-Cascade-SAS/OCCT/pull/1839",
