@@ -5,12 +5,28 @@
       "title": "Linux kernel",
       "role": "Contributor",
       "roleJp": "コントリビューター",
-      "description": "Patches to the amdgpu display driver, the DRM client helpers, ACPI and intel_pstate. Most come from bugs met on an ASUS ROG Flow X13: a 3840x2400 eDP panel that came back scaled into a corner after resume, a firmware backlight table that could overrun its 99 points, panel self-refresh left on across a modeset. Each went to its subsystem list with the measurement that found it and KUnit tests where the code allows. 3 patches are merged into maintainer trees on the way to mainline, 7 more carry a Reviewed-by and 7 are under review",
+      "description": "Patches to the amdgpu display driver, the DRM client helpers, ACPI and intel_pstate. Most come from bugs met on an ASUS ROG Flow X13: a 3840x2400 eDP panel that came back scaled into a corner after resume, a firmware backlight table that could overrun its 99 points, panel self-refresh left on across a modeset. Each went to its subsystem list with the measurement that found it and KUnit tests where the code allows. 7 patches are merged, 2 of them in mainline with backports sent to the stable kernels. 4 more carry a Reviewed-by and 7 are under review",
       "repository": "torvalds/linux",
-      "commits": "3 merged",
+      "commits": "7 merged",
       "period": "2026",
       "links": [],
       "patches": [
+        {
+          "label": "drm/amd/display: Leave self-refresh before an ABM level update",
+          "url": "https://lore.kernel.org/r/20261113-amdgpu-psr-abm-update-next-v2-0-27ce790856ea@hsal.es/"
+        },
+        {
+          "label": "drm/amd/display: Hold the VRR vblank reference only on active CRTCs",
+          "url": "https://lore.kernel.org/r/20261031143351.3222033-1-hugo@hsal.es/"
+        },
+        {
+          "label": "drm/amd/display: Fix the doubled AUX backlight minimum on the custom curve",
+          "url": "https://lore.kernel.org/amd-gfx/20261103-amdgpu-aux-curve-min-v1-0-62119efdcc6d@hsal.es/"
+        },
+        {
+          "label": "cpufreq: intel_pstate: Refresh cpuinfo.max_freq when a CPU goes online",
+          "url": "https://lore.kernel.org/all/20261114-intel-pstate-online-max-freq-v1-1-1bbdae2b4986@hsal.es/"
+        },
         {
           "label": "ACPI: AC: Sleep quirk for the ASUS ROG Flow X13 GV301Q",
           "url": "https://lore.kernel.org/all/20261031211938.581230-1-hugo@hsal.es/"
@@ -24,24 +40,12 @@
           "url": "https://lore.kernel.org/all/20261024163347.2413649-1-hugo@hsal.es/"
         },
         {
-          "label": "drm/amd/display: Fix the doubled AUX backlight minimum on the custom curve",
-          "url": "https://lore.kernel.org/amd-gfx/20261103-amdgpu-aux-curve-min-v1-0-62119efdcc6d@hsal.es/"
-        },
-        {
-          "label": "drm/amd/display: Leave self-refresh before an ABM level update",
-          "url": "https://lore.kernel.org/r/20261113-amdgpu-psr-abm-update-next-v2-0-27ce790856ea@hsal.es/"
-        },
-        {
           "label": "drm/amd/display: Take every stream out of self-refresh before a modeset",
           "url": "https://lore.kernel.org/r/20261029165420.2255749-1-hugo@hsal.es/"
         },
         {
           "label": "drm/amd/display: Commit panel_power_savings writes from the kernel",
           "url": "https://lore.kernel.org/r/20261116-abm-sysfs-commit-v3-0-7a3d84a5328e@hsal.es/"
-        },
-        {
-          "label": "drm/amd/display: Hold the VRR vblank reference only on active CRTCs",
-          "url": "https://lore.kernel.org/r/20261031143351.3222033-1-hugo@hsal.es/"
         },
         {
           "label": "drm/client: Don't print a NULL firmware config mode",
@@ -52,16 +56,16 @@
           "url": "https://lore.kernel.org/lkml/20261103-backlight-curve-rfc-v1-0-6e4813a8f2eb@hsal.es/"
         },
         {
-          "label": "cpufreq: intel_pstate: Refresh cpuinfo.max_freq when a CPU goes online",
-          "url": "https://lore.kernel.org/all/20261114-intel-pstate-online-max-freq-v1-1-1bbdae2b4986@hsal.es/"
-        },
-        {
-          "label": "drm: panel-backlight-quirks: Add ASUS ROG Flow X13 3840x2400 panel",
-          "url": "https://lore.kernel.org/r/20261031134551.2735792-1-hugo@hsal.es/"
+          "label": "drm/amd/display: Leave IPS alone when VRR turns off with the CRTC",
+          "url": "https://lore.kernel.org/r/20261202-amdgpu-vrr-ips-followup-v1-1-9ee6b801271e@hsal.es/"
         },
         {
           "label": "drm/amd/display: Warn about an invalid ATIF backlight signal range",
           "url": "https://lore.kernel.org/lkml/20261104-backlight-curve-validate-v1-0-10c688880e85@hsal.es/"
+        },
+        {
+          "label": "drm: Assert mode_config.mutex when walking connector->modes",
+          "url": "https://lore.kernel.org/r/20261213-drm-connector-modes-lockdep-v1-0-3d30b2915dfa@hsal.es/"
         },
         {
           "label": "drm/amd/display: Copy probed modes for atomic_check",
