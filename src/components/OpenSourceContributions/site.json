@@ -173,6 +173,23 @@
       "items": [
         {
           "repository": "obelisk79/FreeCAD-Nxt",
+          "title": "Hide the spare title bar until the overlay uses it",
+          "description": "With a theme that styles widget backgrounds, a blank strip covered the start of the Model (Nxt) title bar, so it read \"lxt)\". `ModelPanel` created an empty placeholder title bar for FreeCAD's overlay mode and never hid it, so outside the overlay it sat at Qt's default 100×30 over the real one. A one-line fix hides it until the overlay swaps it in. Merged by the maintainer on 2026-12-04",
+          "url": "https://github.com/obelisk79/FreeCAD-Nxt/pull/273",
+          "number": 273,
+          "updatedAt": "2026-12-04T20:48:39Z",
+          "stats": {
+            "additions": 1,
+            "deletions": 0,
+            "changed_files": 1
+          },
+          "tags": [
+            "freecad",
+            "python"
+          ]
+        },
+        {
+          "repository": "obelisk79/FreeCAD-Nxt",
           "title": "Allow Return to complete an expression name still being typed",
           "description": "In an expression field, typing `=VarSet.Wid` suggested `Width`, but Return sent the half-typed name to the field, which failed with \"Wid not found\" and left the list open. Return now takes the highlighted suggestion while a name is still being typed and the expression doesn't evaluate yet, as FreeCAD's own completer does, and goes to the field after an operator or a space. Merged by the maintainer on 2026-12-04",
           "url": "https://github.com/obelisk79/FreeCAD-Nxt/pull/272",
