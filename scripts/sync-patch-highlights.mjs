@@ -26,6 +26,9 @@ const items = personal('ls', '--kind', 'pr', '--all');
 
 const reviewedBy = /reviewed-by/i;
 
+// A stable backport repeats a fix the card already lists from mainline.
+const stableBackport = /^Stable backports? |\(\d+\.\d+\.y\)$/;
+
 const patchesFor = (area, { skip = /$^/ } = {}) =>
   items
     .filter(
@@ -33,7 +36,8 @@ const patchesFor = (area, { skip = /$^/ } = {}) =>
         area.test(item.area ?? '') &&
         ['open', 'merged'].includes(item.state) &&
         item.url?.includes('hsal.es') &&
-        !skip.test(item.url),
+        !skip.test(item.url) &&
+        !stableBackport.test(item.title),
     )
     .map((item) => {
       const watcher = (personal('show', String(item.id)).log ?? []).filter(
