@@ -966,6 +966,22 @@
       "label": "Open",
       "items": [
         {
+          "repository": "Open-Cascade-SAS/OCCT",
+          "title": "Modeling - Keep the edge-to-face map of `BRepClass3d_SolidExplorer`",
+          "description": "`BRepClass3d_SClassifier::Perform()` rebuilt an edge-to-face map of the whole solid for every point it classified, even when the ray touched no edge. Booleans hit it whenever a tool doesn't touch the other argument. The map is now built on first use and kept in `BRepClass3d_SolidExplorer`. On a 7,690-face Gridfinity baseplate, classifying a point went from 25.8 ms to 3.5 ms and a cut of 1,000 small spheres from 40.6 s to 16.7 s, with the same results. Awaiting review",
+          "url": "https://github.com/Open-Cascade-SAS/OCCT/pull/1840",
+          "number": 1840,
+          "updatedAt": "2026-12-13T11:16:13Z",
+          "stats": {
+            "additions": 119,
+            "deletions": 5,
+            "changed_files": 4
+          },
+          "tags": [
+            "cplusplus"
+          ]
+        },
+        {
           "repository": "pingdotgg/t3code",
           "title": "fix(web): Ctrl+Space shortcuts work in the desktop app on Wayland",
           "description": "In the T3 Code desktop app on Wayland, a `ctrl+space` keybinding never fired, because Electron reports that keydown with `key: \"Unidentified\"` and the matcher compared `key` with `\" \"`. The matcher already falls back to a table of physical key codes, which had no entry for Space, so I added one, with a test that fails without it. Awaiting review",
