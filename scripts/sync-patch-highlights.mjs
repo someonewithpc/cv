@@ -2,7 +2,7 @@
  * Write the Linux kernel and GCC highlight cards into site.json from the personal list
  * (https://personal.hsal.es, read with the `personal` CLI on PATH).
  *
- * A card lists every patch Hugo mailed under its theme that is merged or still open:
+ * A card lists every patch Hugo mailed under its area that is merged or still open:
  * merged first, then the ones the site's watcher logged a Reviewed-by on, then the rest,
  * newest first in each group. Closed and unsent items stay off, and so do other people's
  * patches and bug reports, which the hsal.es message id in the link tells apart.
@@ -26,11 +26,11 @@ const items = personal('ls', '--kind', 'pr', '--all');
 
 const reviewedBy = /reviewed-by/i;
 
-const patchesFor = (theme, { skip = /$^/ } = {}) =>
+const patchesFor = (area, { skip = /$^/ } = {}) =>
   items
     .filter(
       (item) =>
-        theme.test(item.theme ?? '') &&
+        area.test(item.area ?? '') &&
         ['open', 'merged'].includes(item.state) &&
         item.url?.includes('hsal.es') &&
         !skip.test(item.url),
@@ -67,7 +67,7 @@ const count = (patches, test) => patches.filter(test).length;
 const patchCount = (n) => `${n} ${n === 1 ? 'patch' : 'patches'}`;
 const are = (n) => (n === 1 ? 'is' : 'are');
 
-// IGT and NVIDIA's out-of-tree module carry Kernel themes but are not torvalds/linux.
+// IGT and NVIDIA's out-of-tree module carry Kernel areas but are not torvalds/linux.
 const kernel = patchesFor(/^Kernel\//, { skip: /\/igt-dev\// });
 const kernelMerged = count(kernel, (item) => item.merged);
 const kernelReviewed = count(kernel, (item) => item.reviewed);
