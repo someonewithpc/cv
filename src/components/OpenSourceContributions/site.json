@@ -966,6 +966,22 @@
       "label": "Open",
       "items": [
         {
+          "repository": "pingdotgg/t3code",
+          "title": "fix(web): Ctrl+Space shortcuts work in the desktop app on Wayland",
+          "description": "In the T3 Code desktop app on Wayland, a `ctrl+space` keybinding never fired, because Electron reports that keydown with `key: \"Unidentified\"` and the matcher compared `key` with `\" \"`. The matcher already falls back to a table of physical key codes, which had no entry for Space, so I added one, with a test that fails without it. Awaiting review",
+          "url": "https://github.com/pingdotgg/t3code/pull/38692",
+          "number": 38692,
+          "updatedAt": "2026-12-10T05:39:18Z",
+          "stats": {
+            "additions": 18,
+            "deletions": 0,
+            "changed_files": 3
+          },
+          "tags": [
+            "typescript"
+          ]
+        },
+        {
           "repository": "NVIDIA/open-gpu-kernel-modules",
           "title": "nvidia: Open the PCI sysfs config file through init's root on Linux 7.3",
           "description": "On Linux 7.3 the GPU never runtime suspended, because kthreads now start in an empty `nullfs` and the driver's probe thread could no longer open the PCI config file in sysfs. The file now opens inside `scoped_with_init_fs()` where the kernel exports it to the module, and the proprietary build, which can't use that GPL symbol, probes inline. Tested on an ASUS ROG Flow X13 with a GTX 1650 Max-Q, where RTD3 went from \"Not supported\" to fine-grained and the GPU suspended. Driver 620.85.02 no longer reads that file, so this is superseded, and the PR waits for NVIDIA to close it",
