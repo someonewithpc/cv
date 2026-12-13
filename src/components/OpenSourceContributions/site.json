@@ -173,6 +173,23 @@
       "items": [
         {
           "repository": "obelisk79/FreeCAD-Nxt",
+          "title": "Allow setting a VarSet value as a new var is added",
+          "description": "The inspector's add-variable form asked for a name, type and tooltip but no value, so a new VarSet variable needed a second edit before it was usable. The form now has a Value field that takes a value or an `=expression`, with a per-type example as placeholder and a switch for Yes/no, and sets it in the same transaction as the new property, so one Ctrl+Z undoes both. A value the type refuses adds nothing and shows the inspector's message. Merged by the maintainer on 2026-12-04",
+          "url": "https://github.com/obelisk79/FreeCAD-Nxt/pull/271",
+          "number": 271,
+          "updatedAt": "2026-12-04T20:51:50Z",
+          "stats": {
+            "additions": 258,
+            "deletions": 36,
+            "changed_files": 23
+          },
+          "tags": [
+            "freecad",
+            "python"
+          ]
+        },
+        {
+          "repository": "obelisk79/FreeCAD-Nxt",
           "title": "Hide the spare title bar until the overlay uses it",
           "description": "With a theme that styles widget backgrounds, a blank strip covered the start of the Model (Nxt) title bar, so it read \"lxt)\". `ModelPanel` created an empty placeholder title bar for FreeCAD's overlay mode and never hid it, so outside the overlay it sat at Qt's default 100×30 over the real one. A one-line fix hides it until the overlay swaps it in. Merged by the maintainer on 2026-12-04",
           "url": "https://github.com/obelisk79/FreeCAD-Nxt/pull/273",
