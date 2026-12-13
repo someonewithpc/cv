@@ -269,6 +269,21 @@
           ]
         },
         {
+          "repository": "mricon/patatt",
+          "title": "Keep identity lookups out of KEYCACHE",
+          "description": "patatt cached the signing algorithm per identity and the key fingerprint per key ID in the same dict. With `user.signingkey` set to the same string as `user.email`, a common way to name a GPG key, the fingerprint lookup found the identity's tuple and signing crashed on the first message. Identity lookups now have their own cache, with a test that a signing key spelled like the identity leaves nothing in `KEYCACHE`. Konstantin Ryabitsev applied it on 2026-11-12 and followed up with a fix that also keys the new cache on the signing key",
+          "url": "https://lore.kernel.org/tools/20261104150658.2189226-1-hugo@hsal.es/",
+          "updatedAt": "2026-11-12",
+          "stats": {
+            "additions": 33,
+            "deletions": 15,
+            "changed_files": 2
+          },
+          "tags": [
+            "python"
+          ]
+        },
+        {
           "repository": "Leaflet/Leaflet",
           "title": "Allow controls to use the 'button' role rather than requiring an <a> element",
           "description": "Let Leaflet controls use `role=\"button\"` instead of requiring anchor elements in control markup. The maintainer landed a slimmed-down version on main, where `.leaflet-bar` styles any `[role=\"button\"]` element like the `<a>` buttons, with me as co-author",
