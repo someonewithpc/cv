@@ -186,6 +186,29 @@ for (const viewport of [
       await expect(nav(page).getByRole('link', { name })).toBeFocused();
     }
   });
+
+  test(`at ${viewport.width}px the slip makes way for the theme picker before it reaches it`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const picker = await box(page, '#theme-picker');
+    const start = await page.evaluate(() => document.querySelector('.sheet-nav-room')!.getBoundingClientRect().top + scrollY);
+
+    // Up the last screenful before the slip sticks, a few pixels at a time: wherever its top is
+    // level with the picker or above it, its right edge is clear of the picker by the gap.
+    const clashes: string[] = [];
+    for (let y = Math.max(0, start - 240); y <= start + 8; y += 4) {
+      const slip = await page.evaluate((to) => {
+        window.scrollTo(0, to);
+        return new Promise<DOMRect>((resolve) =>
+          requestAnimationFrame(() => resolve(document.querySelector('.sheet-nav')!.getBoundingClientRect().toJSON())),
+        );
+      }, y);
+      if (slip.top < picker.bottom + 8 && slip.right > picker.left - 8 + 0.5) {
+        clashes.push(`scroll ${y}: top ${slip.top.toFixed(1)}, right ${slip.right.toFixed(1)}`);
+      }
+    }
+    expect(clashes, `picker at left ${picker.left}, bottom ${picker.bottom}`).toEqual([]);
+  });
 }
 
 test('at a phone width the row scrolls inside its strip, not the page', async ({ page }) => {

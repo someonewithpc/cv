@@ -72,9 +72,12 @@ header {
     margin-block: 3.25rem 0;
   }
 
+  /* Its view timeline is how the index, which sits in it until it sticks, makes way for the
+     theme picker on the way up (SheetNav.astro). */
   .sheet-nav-room {
     flex: none;
     block-size: var(--sheet-nav-block);
+    view-timeline: --sheet-nav-room block;
   }
 
   .title-block {

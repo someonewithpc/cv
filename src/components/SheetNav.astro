@@ -106,13 +106,16 @@ const SHEETS: Sheet[] = [
 
       followSheetLinks(nav);
 
-      /* The pinned row stops short of the theme picker. Its width comes from its labels' type,
-         whose advances round differently at each size, so it is measured: on load and when the
-         picker changes size, never while scrolling. */
+      /* The pinned row stops short of the theme picker, and the slip makes way for it from the
+         picker's foot down. Its size comes from its labels' type, whose advances round
+         differently at each size, so it is measured: on load and when the picker changes size,
+         never while scrolling. */
       const picker = document.getElementById('theme-picker');
       if (picker) {
+        const pin = nav.parentElement!;
         new ResizeObserver(() => {
-          nav.style.setProperty('--sheet-nav-end', `${picker.offsetWidth}px`);
+          pin.style.setProperty('--sheet-nav-end', `${picker.offsetWidth}px`);
+          pin.style.setProperty('--sheet-nav-picker-block', `${picker.offsetHeight}px`);
         }).observe(picker);
       }
 
@@ -148,7 +151,15 @@ const SHEETS: Sheet[] = [
 /* The cover's room for the index (Name.astro) is this tall, so the slip is too, and it is
    one line at every width. The links are the touch target's height, and on a phone the
    theme picker's row of icons. */
+/* Registered so the scroll can step it from 0 to 1 and a style query can read it. */
+@property --sheet-nav-near {
+  syntax: '<integer>';
+  inherits: true;
+  initial-value: 0;
+}
+
 :global(#main) {
+  timeline-scope: --sheet-nav-room;
   --sheet-nav-link: 1.5rem;
   --sheet-nav-block: calc(var(--sheet-nav-link) + 0.5rem + 2px);
 
@@ -189,8 +200,10 @@ const SHEETS: Sheet[] = [
     --cover-inset: #{column.$inset-desk-sheet};
   }
 
+  --sheet-nav-free: min(42rem, min(100% - var(--page-gap) * 2, var(--content-max)) - var(--cover-inset) * 2);
+
   box-sizing: border-box;
-  inline-size: min(42rem, min(100% - var(--page-gap) * 2, var(--content-max)) - var(--cover-inset) * 2);
+  inline-size: var(--sheet-nav-free);
   block-size: var(--sheet-nav-block);
   margin-inline: auto;
   padding: 0 1rem;
@@ -287,9 +300,51 @@ a {
     }
   }
 
+  /* On its way up the slip makes way for the theme picker before its top reaches the picker's
+     foot, so the two never overlap. The scroll only flips --sheet-nav-near, at one point
+     3rem short of the picker, and the width follows in a timed transition: a width driven by
+     the scroll frame by frame is a layout on the main thread every frame, and stutters. The
+     room under the title block (Name.astro) keeps the timeline, since the nav's own would stop
+     once it sticks. Without scroll-driven animations it changes width as it sticks. */
+  .sheet-nav-pin {
+    --sheet-nav-picker-gap: 0.5rem;
+  }
+
+  @supports (animation-timeline: view()) {
+    .sheet-nav-pin {
+      animation: sheet-nav-near steps(1, jump-start) both;
+      animation-timeline: --sheet-nav-room;
+      animation-range: exit calc(-1 * (var(--sheet-nav-picker-block, 0px) + var(--sheet-nav-picker-gap) + 3rem)) exit 100%;
+    }
+  }
+
+  @keyframes sheet-nav-near {
+    to {
+      --sheet-nav-near: 1;
+    }
+  }
+
   .sheet-nav {
+    --sheet-nav-pinned: calc(100% - var(--sheet-nav-end, 0px) - var(--sheet-nav-picker-gap));
+
+    margin-inline: calc((100% - var(--sheet-nav-free)) / 2) 0;
+    transition:
+      inline-size 0.18s ease-out,
+      margin-inline-start 0.18s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    @container sheet-nav style(--sheet-nav-near: 1) {
+      inline-size: var(--sheet-nav-pinned);
+      margin-inline-start: 0;
+    }
+
+    /* Stuck, it takes its look in the frame it sticks, with nothing gliding into place. */
     @include stuck {
-      inline-size: calc(100% - var(--sheet-nav-end, 0px) - 0.5rem);
+      transition: none;
+      inline-size: var(--sheet-nav-pinned);
       block-size: auto;
       margin-inline: 0;
       padding: 0 0.5rem;
