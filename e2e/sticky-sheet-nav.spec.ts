@@ -150,7 +150,7 @@ for (const viewport of [
     const picker = await box(page, '#theme-picker');
     expect(strip.top).toBe(0);
     expect(strip.left).toBe(0);
-    expect(strip.right, 'stops at the theme picker').toBeCloseTo(picker.left, 0);
+    expect(picker.left - strip.right, 'stops half a rem short of the theme picker').toBeCloseTo(8, 0);
     // One line of links, never taller than it was as one line on the cover.
     expect(strip.height).toBeLessThanOrEqual(40);
     expect(strip.height).toBeLessThanOrEqual(onCover.height);
