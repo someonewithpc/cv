@@ -15,6 +15,7 @@ import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const siteFile = path.resolve(
@@ -31,35 +32,77 @@ const items = personal("ls", "--kind", "pr", "--all");
 
 const reviewedBy = /reviewed-by/i;
 
+// A list item is a whole series, and the cards count the patches in it. The size is the N of
+// "[PATCH v2 1/N]" in the thread on lore or sourceware; a lone patch has no N.
+const threadMbox = (url) => {
+  const match = url.match(/^https:\/\/([^/]+)\/(?:[^/]+)\/([^/]+@[^/]+)/);
+  if (!match) throw new Error(`no message id in ${url}`);
+  const [, host, id] = match;
+  const list = host === "inbox.sourceware.org" ? "gcc-patches" : "all";
+  return `https://${host}/${list}/${id}/t.mbox.gz`;
+};
+// One thread at a time, waiting out a 429: sourceware throttles bursts.
+const seriesSize = async (url) => {
+  let response;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    response = await fetch(threadMbox(url), {
+      headers: { "User-Agent": "b4/0.14" },
+    });
+    if (response.status !== 429) break;
+    await new Promise((resolve) => setTimeout(resolve, 2000 * 2 ** attempt));
+  }
+  if (!response.ok)
+    throw new Error(`${response.status} for ${threadMbox(url)}`);
+  const mbox = gunzipSync(Buffer.from(await response.arrayBuffer())).toString(
+    "utf8",
+  );
+  const sizes = [...mbox.matchAll(/^Subject: \[[^\]]*?\b\d+\/(\d+)\]/gm)].map(
+    (m) => Number(m[1]),
+  );
+  return Math.max(1, ...sizes);
+};
+
 // A stable backport repeats a fix the card already lists from mainline.
 const stableBackport = /^Stable backports? |\(\d+\.\d+\.y\)$/;
 
-const patchesFor = (area, { skip = /$^/ } = {}) =>
-  items
-    .filter(
-      (item) =>
-        area.test(item.area ?? "") &&
-        ["open", "merged"].includes(item.state) &&
-        item.url?.includes("hsal.es") &&
-        !skip.test(item.url) &&
-        !stableBackport.test(item.title),
+const inTurn = async (list, fn) => {
+  const out = [];
+  for (const entry of list) out.push(await fn(entry));
+  return out;
+};
+
+const patchesFor = async (area, { skip = /$^/ } = {}) =>
+  (
+    await inTurn(
+      items.filter(
+        (item) =>
+          area.test(item.area ?? "") &&
+          ["open", "merged"].includes(item.state) &&
+          item.url?.includes("hsal.es") &&
+          !skip.test(item.url) &&
+          !stableBackport.test(item.title),
+      ),
+      async (item) => {
+        const watcher = (personal("show", String(item.id)).log ?? []).filter(
+          (line) => line.who === "watcher",
+        );
+        const merged = item.state === "merged";
+        const reviewed =
+          !merged && watcher.some((line) => reviewedBy.test(line.text));
+        return {
+          ...item,
+          merged,
+          reviewed,
+          size: await seriesSize(item.url),
+          rank: merged ? 0 : reviewed ? 1 : 2,
+        };
+      },
     )
-    .map((item) => {
-      const watcher = (personal("show", String(item.id)).log ?? []).filter(
-        (line) => line.who === "watcher",
-      );
-      const merged = item.state === "merged";
-      const reviewed =
-        !merged && watcher.some((line) => reviewedBy.test(line.text));
-      return { ...item, merged, reviewed, rank: merged ? 0 : reviewed ? 1 : 2 };
-    })
-    .sort(
-      (a, b) =>
-        a.rank - b.rank ||
-        (b.closed_at ?? b.created_at).localeCompare(
-          a.closed_at ?? a.created_at,
-        ),
-    );
+  ).sort(
+    (a, b) =>
+      a.rank - b.rank ||
+      (b.closed_at ?? b.created_at).localeCompare(a.closed_at ?? a.created_at),
+  );
 
 // "[PATCH 0/2] drm/client: …", "RFC: ACPI: …" and "… (RFC RFT)" print as the subject alone.
 const subject = (title) =>
@@ -78,15 +121,16 @@ const patchLinks = (patches) =>
     url: permalink(item.url),
   }));
 
-const count = (patches, test) => patches.filter(test).length;
+const count = (patches, test) =>
+  patches.filter(test).reduce((sum, item) => sum + item.size, 0);
 const patchCount = (n) => `${n} ${n === 1 ? "patch" : "patches"}`;
 const are = (n) => (n === 1 ? "is" : "are");
 
 // IGT and NVIDIA's out-of-tree module carry Kernel areas but are not torvalds/linux.
-const kernel = patchesFor(/^Kernel\//, { skip: /\/igt-dev\// });
+const kernel = await patchesFor(/^Kernel\//, { skip: /\/igt-dev\// });
 const kernelMerged = count(kernel, (item) => item.merged);
 const kernelReviewed = count(kernel, (item) => item.reviewed);
-const kernelOpen = kernel.length - kernelMerged - kernelReviewed;
+const kernelOpen = count(kernel, () => true) - kernelMerged - kernelReviewed;
 
 // A merged patch with a stable backport on the list is in mainline; the backport's notes
 // name it as #<id>.
@@ -132,9 +176,10 @@ const kernelHighlight = {
   tags: ["linux", "c"],
 };
 
-const gcc = patchesFor(/\/GCC$/);
+const gcc = await patchesFor(/\/GCC$/);
 const gccLater = gcc.filter((item) => !item.title.includes("[PR127917]"));
 const gccLaterMerged = count(gccLater, (item) => item.merged);
+const gccLaterAll = count(gccLater, () => true);
 
 const gccHighlight = {
   title: "GCC",
@@ -152,10 +197,10 @@ const gccHighlight = {
     "OpenCascade with `-fno-ipa-cp-clone` and fails the build if the miscompile returns, an " +
     "OpenCascade issue asks for a 7.9 backport of its fix, and a FreeCAD PR backports " +
     "OpenCascade 8 support to the 1.1 branch. " +
-    `${patchCount(gccLater.length)} to the C and C++ front ends followed on gcc-patches` +
+    `${patchCount(gccLaterAll)} to the C and C++ front ends followed on gcc-patches` +
     (gccLaterMerged
       ? `, ${gccLaterMerged} merged so far`
-      : ` and ${are(gccLater.length)} under review`),
+      : ` and ${are(gccLaterAll)} under review`),
   repository: "gcc.gnu.org",
   commits: `${count(gcc, (item) => item.merged)} merged`,
   period: "2026",
@@ -194,8 +239,8 @@ place(kernelHighlight);
 
 await writeFile(siteFile, `${JSON.stringify(site, null, 2)}\n`);
 console.log(
-  `Linux kernel: ${kernel.length} patches, ${kernelMerged} merged (${kernelMainline} in mainline), ${kernelReviewed} reviewed, ${kernelOpen} open`,
+  `Linux kernel: ${count(kernel, () => true)} patches in ${kernel.length} series, ${kernelMerged} merged (${kernelMainline} in mainline), ${kernelReviewed} reviewed, ${kernelOpen} open`,
 );
 console.log(
-  `GCC: ${gcc.length} patches, ${count(gcc, (item) => item.merged)} merged`,
+  `GCC: ${count(gcc, () => true)} patches in ${gcc.length} series, ${count(gcc, (item) => item.merged)} merged`,
 );
