@@ -12,7 +12,7 @@ test('the kernel and GCC cards fold their patch lists under a count', async ({ p
     expect(count).toBeGreaterThan(0);
 
     await expect(fold).not.toHaveAttribute('open');
-    await expect(fold.locator('summary')).toHaveText(`${count} patches`);
+    await expect(fold.locator('summary')).toHaveText(`${count} patch series`);
     await expect(patches.first()).toBeHidden();
 
     await fold.locator('summary').click();
