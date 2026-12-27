@@ -128,32 +128,9 @@ const are = (n) => (n === 1 ? "is" : "are");
 
 // IGT and NVIDIA's out-of-tree module carry Kernel areas but are not torvalds/linux.
 const kernel = await patchesFor(/^Kernel\//, { skip: /\/igt-dev\// });
-const kernelMerged = count(kernel, (item) => item.merged);
-const kernelReviewed = count(kernel, (item) => item.reviewed);
-const kernelOpen = count(kernel, () => true) - kernelMerged - kernelReviewed;
-
-// A merged patch with a stable backport on the list is in mainline; the backport's notes
-// name it as #<id>.
-const backported = new Set(
-  items
-    .filter(
-      (item) => stableBackport.test(item.title) && item.state !== "closed",
-    )
-    .flatMap((item) =>
-      [...(item.notes ?? "").matchAll(/#(\d+)/g)].map((match) =>
-        Number(match[1]),
-      ),
-    ),
-);
-const kernelMainline = count(
-  kernel,
-  (item) => item.merged && backported.has(item.id),
-);
-const kernelMergedText = kernelMainline
-  ? `${patchCount(kernelMerged)} ${are(kernelMerged)} merged, ${kernelMainline} of them in ` +
-    "mainline with backports sent to the stable kernels. "
-  : `${patchCount(kernelMerged)} ${are(kernelMerged)} merged into maintainer trees on the way ` +
-    "to mainline, ";
+const kernelSent = count(kernel, () => true);
+// The card gives one round figure and no merged count.
+const kernelTens = Math.floor(kernelSent / 10) * 10;
 
 const kernelHighlight = {
   title: "Linux kernel",
@@ -165,11 +142,9 @@ const kernelHighlight = {
     "scaled into a corner after resume, a firmware backlight table that could overrun its " +
     "99 points, panel self-refresh left on across a modeset. Each went to its subsystem " +
     "list with the measurement that found it and KUnit tests where the code allows. " +
-    kernelMergedText +
-    `${kernelReviewed} more carry a Reviewed-by and ` +
-    `${kernelOpen} ${are(kernelOpen)} under review`,
+    `${kernelTens}+ patches sent so far`,
   repository: "torvalds/linux",
-  commits: `${kernelMerged} merged`,
+  commits: `${kernelTens}+ patches`,
   period: "2026",
   links: [],
   patches: patchLinks(kernel),
@@ -238,9 +213,7 @@ place(gccHighlight, "GCC 16 wrong-code fix");
 place(kernelHighlight);
 
 await writeFile(siteFile, `${JSON.stringify(site, null, 2)}\n`);
-console.log(
-  `Linux kernel: ${count(kernel, () => true)} patches in ${kernel.length} series, ${kernelMerged} merged (${kernelMainline} in mainline), ${kernelReviewed} reviewed, ${kernelOpen} open`,
-);
+console.log(`Linux kernel: ${kernelSent} patches in ${kernel.length} series`);
 console.log(
   `GCC: ${count(gcc, () => true)} patches in ${gcc.length} series, ${count(gcc, (item) => item.merged)} merged`,
 );
