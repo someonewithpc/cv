@@ -165,7 +165,9 @@ export default defineConfig<PaceOptions>({
             use: {
               browserName: 'firefox' as const,
               channel: 'moz-firefox',
-              launchOptions: { executablePath: FIREFOX, firefoxUserPrefs: { 'javascript.enabled': false } },
+              // Firefox 162 made headless scrollbars overlay ones. firefox-noscript-row.spec.ts checks
+              // the row makes room for a scrollbar that takes space.
+              launchOptions: { executablePath: FIREFOX, firefoxUserPrefs: { 'javascript.enabled': false, 'ui.useOverlayScrollbars': 0 } },
               screenshot: 'off' as const,
               trace: 'off' as const,
             },
