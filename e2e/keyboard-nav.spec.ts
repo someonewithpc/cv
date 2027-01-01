@@ -161,6 +161,11 @@ test.describe('access keys', () => {
             section.evaluate((el) => Math.abs(el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop))),
           )
           .toBeLessThan(1);
+        // On a phone the first demo's transport deck opens in its card once the demo starts, which
+        // makes the page above Open Source taller. A jump in that same moment lands short by it.
+        if (id === 'demos') {
+          await expect(page.locator('#space-builder [data-demo-transport]').filter({ visible: true }).first()).toBeVisible();
+        }
       }
     });
   }
