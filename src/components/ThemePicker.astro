@@ -258,6 +258,14 @@ const inputs = [...document.querySelectorAll<HTMLInputElement>('#theme-picker in
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let activeTransition: ViewTransition | null = null;
+let activeWipe: Animation | null = null;
+
+/* Chrome 159 crashes the tab when a transition starts while the last one's pseudo-element
+   still has a script animation running, and a transition can finish before its wipe does. */
+const endWipe = () => {
+  activeWipe?.cancel();
+  activeWipe = null;
+};
 
 const syncRadios = (id: string) => {
   inputs.forEach((input) => {
@@ -335,13 +343,18 @@ inputs.forEach((inputEl) => {
       return;
     }
 
+    endWipe();
     activeTransition?.skipTransition();
     document.documentElement.classList.add('theme-transition');
 
     /* Commit inside the callback, not after `finished`: a transition that stalls
        must not cost the pick. `data-theme` and `.with-transition.checked` select
-       the same variables, so they can be written together. */
-    const viewTransition = document.startViewTransition(commitTheme);
+       the same variables, so they can be written together. The old theme stays up until
+       the wipe's path helper is in, or the new one would show whole before its wipe. */
+    const viewTransition = document.startViewTransition(async () => {
+      commitTheme();
+      if (!prefersReducedMotion.matches) await ensurePathData().catch(() => {});
+    });
     activeTransition = viewTransition;
 
     const skipIfHidden = () => {
@@ -349,10 +362,9 @@ inputs.forEach((inputEl) => {
     };
     document.addEventListener('visibilitychange', skipIfHidden);
 
-    viewTransition.ready.then(async () => {
+    viewTransition.ready.then(() => {
       /* The stylesheet fades the new theme in; there is no wipe to set up. */
       if (prefersReducedMotion.matches) return;
-      await ensurePathData();
 
       const label = inputEl.parentElement;
       if (!label) {
@@ -405,7 +417,7 @@ inputs.forEach((inputEl) => {
         height: size * 2,
       });
 
-      document.documentElement.animate(
+      activeWipe = document.documentElement.animate(
         [
           { clipPath: `path("${pathDataToString(startPathData)}")` },
           { clipPath: `path("${pathDataToString(endPathData)}")` },
@@ -425,6 +437,7 @@ inputs.forEach((inputEl) => {
       /* A newer pick owns the page by now; its own cleanup will run. */
       if (activeTransition !== viewTransition) return;
       activeTransition = null;
+      endWipe();
       document.documentElement.classList.remove('theme-transition');
     });
   }, { passive: true });

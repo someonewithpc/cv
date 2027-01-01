@@ -116,6 +116,7 @@ test('a second pick during the wipe wins', async ({ page }) => {
   // The wipe captures <html>, so every point hit-tests to the root while it runs and
   // this click has to be resolved against the labels instead.
   await expect(page.locator('html')).toHaveClass(/theme-transition/);
+  await page.waitForFunction(() => window.__themeWipes.length === 1, null, { polling: 'raf' });
   await page.locator('#theme-picker input[value="arctic"]').click({ force: true });
 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'arctic');
@@ -124,6 +125,21 @@ test('a second pick during the wipe wins', async ({ page }) => {
 
   // The first transition's cleanup must not strip the class from the second one.
   await expect(page.locator('html')).toHaveClass('');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'arctic');
+});
+
+test('a first pick whose path helper loads slowly still wipes, and the next pick works', async ({ page }) => {
+  await instrument(page);
+  await page.route('**/path-data-polyfill*.js', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    await route.continue();
+  });
+  await page.goto('/');
+
+  for (const theme of ['dark', 'arctic']) {
+    await pick(page, theme);
+    expect(await page.evaluate(() => window.__themeWipes.splice(0)), `no clip-path wipe for ${theme}`).toHaveLength(1);
+  }
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'arctic');
 });
 
